@@ -44,6 +44,24 @@
   .filter-foot label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
   .filter-foot button { background: #fff; border: 1px solid #cbd5e1; color: #475569; padding: 3px 9px; border-radius: 5px; cursor: pointer; font-size: 11px; }
   .filter-foot button:hover { background: #f1f5f9; }
+  .prefs { background: #fff7ed; padding: 14px; border-radius: 8px; margin-bottom: 12px; border: 1px solid #fed7aa; }
+  .prefs .filters-head h3 { color: #c2410c; }
+  .pref-q { margin-bottom: 9px; }
+  .pref-q:last-child { margin-bottom: 0; }
+  .pref-q .q { font-size: 11px; font-weight: 600; color: #475569; margin-bottom: 4px; }
+  .pref-opts { display: flex; flex-wrap: wrap; gap: 4px; }
+  .pref-opts button { font-size: 11px; padding: 3px 8px; border-radius: 12px; border: 1px solid #e2e8f0; background: #fff; color: #475569; cursor: pointer; }
+  .pref-opts button:hover { border-color: #fdba74; }
+  .pref-opts button.on { background: #ea580c; border-color: #ea580c; color: #fff; font-weight: 600; }
+  .info { color: #94a3b8; font-weight: 400; cursor: help; }
+  [title] { cursor: help; }
+  button[title], select[title], input[title] { cursor: pointer; }
+  .link-btn { background: none; border: none; color: #c2410c; font-size: 11px; cursor: pointer; text-decoration: underline; }
+  details.filters summary { cursor: pointer; list-style: none; margin-bottom: 0; }
+  details.filters summary::-webkit-details-marker { display: none; }
+  details.filters summary h3::before { content: '▸ '; }
+  details.filters[open] summary h3::before { content: '▾ '; }
+  details.filters[open] summary { margin-bottom: 10px; }
   .city-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 24px; }
   .city-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: #f8fafc; border-radius: 6px; cursor: pointer; border-left: 3px solid; transition: transform 0.15s, background 0.15s; }
   .city-row:hover { background: #f1f5f9; transform: translateX(2px); }
@@ -103,7 +121,7 @@
     <div class="mode-control">
       <label>Vue</label>
       <select class="mode" id="modeSelect">
-        <option value="go">Score Go (recommandation)</option>
+        <option value="go">Score (recommandation)</option>
         <option value="cool">Cool / désirabilité</option>
         <option value="eco">Score écologique</option>
         <option value="visa">Visa / facilité d'accès</option>
@@ -122,12 +140,19 @@
 <main>
   <div id="map"></div>
   <aside class="sidebar">
-    <div class="filters">
+    <div class="prefs">
       <div class="filters-head">
-        <h3>Filtres</h3>
-        <span class="count" id="filterCount">— destinations</span>
+        <h3>Mes préférences</h3>
+        <button id="prefReset" class="link-btn">Effacer</button>
       </div>
-      <div class="filter-row"><span>Go ≥</span><input type="range" id="fGo" min="0" max="100" value="0"><span class="v" id="vfGo">0</span></div>
+      <div id="prefQuestions"></div>
+    </div>
+    <details class="filters">
+      <summary class="filters-head">
+        <h3>Filtres avancés</h3>
+        <span class="count" id="filterCount">— destinations</span>
+      </summary>
+      <div class="filter-row"><span>Score ≥</span><input type="range" id="fGo" min="0" max="100" value="0"><span class="v" id="vfGo">0</span></div>
       <div class="filter-row"><span>Cool ≥</span><input type="range" id="fCool" min="0" max="100" value="0"><span class="v" id="vfCool">0</span></div>
       <div class="filter-row"><span>Eco ≥</span><input type="range" id="fEco" min="0" max="100" value="0"><span class="v" id="vfEco">0</span></div>
       <div class="filter-row"><span>Visa ≥</span><input type="range" id="fVisa" min="0" max="100" value="0"><span class="v" id="vfVisa">0</span></div>
@@ -137,9 +162,9 @@
         <label><input type="checkbox" id="fRisk"> Inclure destinations à risque</label>
         <button id="fReset">Reset</button>
       </div>
-    </div>
+    </details>
     <div class="legend">
-      <h3 id="legendTitle">Score Go</h3>
+      <h3 id="legendTitle">Score</h3>
       <div class="legend-bar go" id="legendBar"></div>
       <div class="legend-labels" id="legendLabels">
         <span>À éviter</span><span>Moyen</span><span>Idéal</span>
@@ -163,7 +188,7 @@
       <button class="close-btn" onclick="closeModal()">✕</button>
     </div>
     <div class="metrics">
-      <div class="metric go"><div class="value" id="mGo">—</div><div class="label">Score Go</div></div>
+      <div class="metric go"><div class="value" id="mGo">—</div><div class="label">Score</div></div>
       <div class="metric cool"><div class="value" id="mCool">—</div><div class="label">Cool</div></div>
       <div class="metric eco"><div class="value" id="mEco">—</div><div class="label">Eco</div></div>
       <div class="metric visa"><div class="value" id="mVisa">—</div><div class="label">Visa</div></div>
@@ -186,7 +211,7 @@
       <canvas id="weatherChart" height="110"></canvas>
     </div>
     <div class="chart-container">
-      <h3>Score Go sur l'année</h3>
+      <h3>Score sur l'année</h3>
       <canvas id="goChart" height="100"></canvas>
     </div>
     <div class="verdict" id="verdict"></div>
@@ -913,8 +938,8 @@ function climateData(city, m) {
   return { temp: cl.t[m], precip: cl.p[m] };
 }
 // Confort thermique 0-100 : pic à 22°C, décroît au-delà de ±6°C
-function tempComfort(temp) {
-  const dist = Math.abs(temp - 22);
+function tempComfort(temp, peak = 22) {
+  const dist = Math.abs(temp - peak);
   return Math.max(0, 100 - dist * dist * 0.6);
 }
 // Pénalité pluie 0-100 (100 = parfaitement sec)
@@ -924,7 +949,7 @@ function precipScore(precip) {
 }
 
 // ============================================================
-// 11. SCORE GO (0-100) : grand = recommandé
+// 11. SCORE (0-100) : grand = recommandé
 // ============================================================
 // Attractivité (notoriété + volume) : utilisée comme léger boost dans le score,
 // pas comme un filtre. On VEUT que les destinations émergentes ressortent.
@@ -954,21 +979,93 @@ function safetyFactor(city) {
   return 1.0;
 }
 
-// Pondération : Cool + Eco + Visa intégrés au Score Go
+// Pondération : Cool + Eco + Visa intégrés au Score (ajustée par le questionnaire)
 function goScore(city, m) {
   const pressure = compositePressure(city, m);
   const { temp, precip } = climateData(city, m);
   const cool = coolScore(city);
   const eco = ecoScore(city);
   const visa = visaScore(city);
+  const w = scoreWeights();
   const base =
-    0.28 * (100 - pressure) +
-    0.22 * cool +
-    0.12 * tempComfort(temp) +
-    0.08 * precipScore(precip) +
-    0.15 * eco +
-    0.15 * visa;
+    w.press * (100 - pressure) +
+    w.cool  * cool +
+    w.temp  * tempComfort(temp, PREF_TEMP_PEAK[PREFS.temp]) +
+    w.rain  * precipScore(precip) +
+    w.eco   * eco +
+    w.visa  * visa;
   return Math.round(base * safetyFactor(city));
+}
+
+// ============================================================
+// 11bis. QUESTIONNAIRE DE PRÉFÉRENCES
+// ============================================================
+// Chaque réponse filtre la carte ; certaines renforcent un poids du Score.
+const PREF_DEFAULT = { month:'now', budget:'any', temp:'any', region:'any', crowd:'any', visa:'any', prio:'balanced' };
+const PREFS = { ...PREF_DEFAULT };
+try { Object.assign(PREFS, JSON.parse(localStorage.getItem('tpi_prefs') || '{}')); } catch (e) {}
+const PREF_QUESTIONS = [
+  { key:'month',  label:'Mois de voyage', month:true },
+  { key:'budget', label:'Budget / jour', opts:[['50','< 50 €'],['100','< 100 €'],['150','< 150 €'],['any','Peu importe']] },
+  { key:'temp',   label:'Température',   opts:[['cool','Fraîche < 15°'],['mild','Douce 15-25°'],['hot','Chaude > 25°'],['any','Peu importe']] },
+  { key:'region', label:'Région',        opts:[['europe','Europe'],['afme','Afrique & Moyen-Orient'],['asia','Asie & Océanie'],['americas','Amériques'],['any','Peu importe']] },
+  { key:'crowd',  label:'Foule',         opts:[['low','Je la fuis'],['some','Un peu OK'],['any','Peu importe']] },
+  { key:'visa',   label:'Visa',          opts:[['none','Sans visa'],['easy','Visa simple OK'],['any','Peu importe']] },
+  { key:'prio',   label:'Priorité',      opts:[['eco','Écolo'],['cool','Tendance'],['weather','Météo'],['balanced','Équilibré']] },
+];
+const PREF_TEMP_PEAK = { any:22, cool:12, mild:21, hot:28 };
+// Descriptions affichées au survol de chaque critère
+const DESC = {
+  go:       "Note globale 0-100 : faible foule, désirabilité, écologie, visa, confort thermique et pluie, × sécurité. Pondérée selon vos préférences.",
+  cool:     "Désirabilité / côté tendance de la destination (réputation, envie de voyage), 0-100.",
+  eco:      "Score écologique du pays (indice de performance environnementale Yale + qualité de l'air), 0-100 : plus haut = plus propre.",
+  visa:     "Facilité d'accès avec un passeport français : 100 = sans visa, 70-95 = e-visa ou visa à l'arrivée, < 70 = démarches lourdes.",
+  pressure: "Pression touristique du mois : saturation des lits (40 %), densité (30 %), croisières (15 %), notoriété (15 %). Plus haut = plus de foule.",
+  temp:     "Température moyenne du mois sélectionné.",
+  price:    "Budget moyen par personne et par jour (logement, repas, transports locaux), en euros.",
+  monthly:  "Nombre estimé de visiteurs sur le mois sélectionné.",
+  month:    "Le mois de votre voyage : la foule et la météo en dépendent.",
+  budget:   "Budget moyen par personne et par jour sur place.",
+  region:   "Grande région du monde où vous voulez partir.",
+  crowd:    "« Je la fuis » = pression ≤ 40 et la foule compte double dans le Score ; « Un peu OK » = pression ≤ 65.",
+  prio:     "Ce qui compte le plus pour vous : le critère choisi pèse deux fois plus dans le Score.",
+};
+DESC.temp_q = "Température moyenne du mois choisi. Le confort thermique du Score se cale aussi sur ce choix.";
+DESC.visa_q = "« Sans visa » = entrée libre ; « Visa simple » = e-visa ou visa à l'arrivée acceptés.";
+
+// Grande région déduite des coordonnées
+const EUROPE_COUNTRIES = new Set(["Espagne","Portugal","Grèce","Chypre","Malte","Turquie","Géorgie","Arménie","Azerbaïdjan"]);
+function regionOf(city) {
+  const { lat, lon, c } = city;
+  if (EUROPE_COUNTRIES.has(c)) return 'europe';
+  if (lon < -130 && lat < 0) return 'asia';          // Pacifique Sud (Océanie)
+  if (lon < -30) return 'americas';
+  if (lon >= 60) return 'asia';
+  if (lat >= 40 || (lat >= 36 && lon < 36)) return 'europe';
+  return 'afme';
+}
+function scoreWeights() {
+  const w = { press:0.28, cool:0.22, temp:0.12, rain:0.08, eco:0.15, visa:0.15 };
+  if (PREFS.crowd === 'low') w.press *= 2;
+  if (PREFS.temp !== 'any') w.temp *= 1.5;
+  if (PREFS.prio === 'eco') w.eco *= 2;
+  if (PREFS.prio === 'cool') w.cool *= 2;
+  if (PREFS.prio === 'weather') { w.temp *= 2; w.rain *= 2; }
+  const tot = Object.values(w).reduce((a, b) => a + b, 0);
+  for (const k in w) w[k] /= tot;
+  return w;
+}
+function passesPrefs(city, x) {
+  if (PREFS.budget !== 'any' && x.price > +PREFS.budget) return false;
+  if (PREFS.temp === 'cool' && x.temp >= 15) return false;
+  if (PREFS.temp === 'mild' && (x.temp < 15 || x.temp > 25)) return false;
+  if (PREFS.temp === 'hot'  && x.temp <= 25) return false;
+  if (PREFS.region !== 'any' && regionOf(city) !== PREFS.region) return false;
+  if (PREFS.crowd === 'low'  && x.pressure > 40) return false;
+  if (PREFS.crowd === 'some' && x.pressure > 65) return false;
+  if (PREFS.visa === 'none' && x.visa < 95) return false;
+  if (PREFS.visa === 'easy' && x.visa < 70) return false;
+  return true;
 }
 
 // ============================================================
@@ -1038,6 +1135,7 @@ function passesFilter(city, m) {
   if (x.pressure > FILTERS.maxPress) return false;
   if (x.price > FILTERS.maxPrice) return false;
   if (!FILTERS.includeRisk && riskLevel(city) > 0) return false;
+  if (!passesPrefs(city, x)) return false;
   return true;
 }
 
@@ -1072,7 +1170,7 @@ function popupHTML(city, m) {
              : r === 1 ? '<br><span style="color:#ea580c;font-weight:600">⚠ Voyage difficile</span>'
              : '';
   return `<strong>${city.n}</strong><br>${city.c}<br>
-    Go : <strong>${x.go}</strong> · Cool : <strong>${x.cool}</strong> · Eco : <strong>${x.eco}</strong> · Visa : <strong>${x.visa}</strong><br>
+    Score : <strong>${x.go}</strong> · Cool : <strong>${x.cool}</strong> · Eco : <strong>${x.eco}</strong> · Visa : <strong>${x.visa}</strong><br>
     Pression : ${Math.round(x.pressure)} · ${Math.round(x.temp)}°C · ${x.price}€/j<br>
     ${fmt(monthlyVisitorsRaw(city, m))} visiteurs ce mois${risk}`;
 }
@@ -1139,7 +1237,7 @@ function renderSidebar(m) {
   }[currentMode];
   document.getElementById('legendLabels').innerHTML = labels.map(x=>`<span>${x}</span>`).join('');
   document.getElementById('legendBar').className = 'legend-bar ' + ((currentMode==='go'||currentMode==='cool'||currentMode==='eco'||currentMode==='visa') ? 'go' : 'pressure');
-  const titles = { go:"Score Go", cool:"Cool / désirabilité", eco:"Score écologique", visa:"Visa / facilité d'accès", pressure:"Pression touristique", temp:"Température", price:"Prix /jour" };
+  const titles = { go:"Score", cool:"Cool / désirabilité", eco:"Score écologique", visa:"Visa / facilité d'accès", pressure:"Pression touristique", temp:"Température", price:"Prix /jour" };
   document.getElementById('legendTitle').textContent = titles[currentMode];
 }
 
@@ -1230,7 +1328,7 @@ function openModal(city, m) {
     },
     options: {
       responsive: true,
-      plugins: { legend: { display:false }, tooltip:{ callbacks:{ label: ctx => 'Score Go : ' + ctx.parsed.y + '/100' } } },
+      plugins: { legend: { display:false }, tooltip:{ callbacks:{ label: ctx => 'Score : ' + ctx.parsed.y + '/100' } } },
       scales: {
         x: { ticks: { color:'#64748b' }, grid: { display:false } },
         y: { ticks: { color:'#64748b' }, grid: { color:'#e2e8f0' }, max:100 }
@@ -1238,7 +1336,7 @@ function openModal(city, m) {
     }
   });
 
-  // Verdict basé sur Go
+  // Verdict basé sur le Score
   const verdict = document.getElementById('verdict');
   const ranked = goes.map((s,i)=>({s,i})).sort((a,b)=>b.s-a.s);
   const best = ranked.slice(0,3).map(x=>MONTHS[x.i]).join(', ');
@@ -1280,6 +1378,8 @@ const modeSelect = document.getElementById('modeSelect');
 function update() {
   currentMonth = parseInt(slider.value) - 1;
   monthLabel.textContent = MONTHS[currentMonth];
+  const pm = document.getElementById('prefMonth');
+  if (pm) pm.value = currentMonth + 1;
   renderMap(currentMonth);
   renderSidebar(currentMonth);
 }
@@ -1317,6 +1417,44 @@ document.getElementById('fReset').addEventListener('click', () => {
   document.getElementById('vfPrice').textContent = '300€';
   update();
 });
+
+// ---- Descriptions au survol (vues, filtres, fiche destination)
+[...modeSelect.options].forEach(o => { if (DESC[o.value]) o.title = DESC[o.value]; });
+const syncModeTitle = () => { modeSelect.title = DESC[modeSelect.value] || ''; document.getElementById('legendTitle').title = modeSelect.title; };
+modeSelect.addEventListener('change', syncModeTitle); syncModeTitle();
+[['fGo','go'],['fCool','cool'],['fEco','eco'],['fVisa','visa'],['fPress','pressure'],['fPrice','price']]
+  .forEach(([id, k]) => { document.getElementById(id).closest('.filter-row').title = DESC[k]; });
+[['mGo','go'],['mCool','cool'],['mEco','eco'],['mVisa','visa'],['mPressure','pressure'],['mMonthly','monthly'],['mTemp','temp'],['mPrice','price']]
+  .forEach(([id, k]) => { document.getElementById(id).closest('.metric').title = DESC[k]; });
+
+// ---- Questionnaire
+function renderPrefs() {
+  document.getElementById('prefQuestions').innerHTML = PREF_QUESTIONS.map(q => q.month ? `
+    <div class="pref-q"><div class="q" title="${DESC.month}">${q.label} <span class="info">ⓘ</span></div>
+      <select id="prefMonth" class="mode">${MONTHS.map((mo, i) => `<option value="${i + 1}" ${i === currentMonth ? 'selected' : ''}>${mo}</option>`).join('')}</select>
+    </div>` : `
+    <div class="pref-q"><div class="q" title="${DESC[q.key + '_q'] || DESC[q.key]}">${q.label} <span class="info">ⓘ</span></div><div class="pref-opts">
+      ${q.opts.map(([v, l]) => `<button data-k="${q.key}" data-v="${v}" class="${PREFS[q.key] === v ? 'on' : ''}">${l}</button>`).join('')}
+    </div></div>`).join('');
+}
+document.getElementById('prefQuestions').addEventListener('click', e => {
+  const b = e.target.closest('button[data-k]');
+  if (!b) return;
+  PREFS[b.dataset.k] = b.dataset.v;
+  try { localStorage.setItem('tpi_prefs', JSON.stringify(PREFS)); } catch (err) {}
+  renderPrefs(); update();
+});
+document.getElementById('prefQuestions').addEventListener('change', e => {
+  if (e.target.id !== 'prefMonth') return;
+  slider.value = e.target.value;
+  update();
+});
+document.getElementById('prefReset').addEventListener('click', () => {
+  Object.assign(PREFS, PREF_DEFAULT);
+  try { localStorage.removeItem('tpi_prefs'); } catch (err) {}
+  renderPrefs(); update();
+});
+renderPrefs();
 
 update();
 </script>
