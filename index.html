@@ -17,7 +17,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f1f5f9; color: #1e293b; overflow: hidden; height: 100vh; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f1f5f9; color: #1e293b; overflow: hidden; height: 100vh; display: flex; flex-direction: column; }
   header { padding: 14px 22px; background: #fff; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; gap: 20px; box-shadow: 0 1px 2px rgba(15,23,42,0.04); }
   h1 { font-size: 18px; font-weight: 600; letter-spacing: -0.3px; color: #0f172a; }
   h1 .accent { color: #ea580c; }
@@ -28,7 +28,12 @@
   .month-label { font-size: 14px; font-weight: 600; background: #fff7ed; padding: 5px 14px; border-radius: 6px; min-width: 80px; text-align: center; color: #ea580c; border: 1px solid #fed7aa; }
   input[type=range] { width: 200px; accent-color: #ea580c; }
   select.mode { font-size: 13px; padding: 5px 10px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; color: #1e293b; cursor: pointer; }
-  main { display: grid; grid-template-columns: 1fr 380px; height: calc(100vh - 65px); }
+  main { display: grid; grid-template-columns: 1fr 380px; flex: 1; min-height: 0; }
+  .views { display: flex; gap: 6px; padding: 8px 22px; background: #fff; border-bottom: 1px solid #e2e8f0; overflow-x: auto; scrollbar-width: none; }
+  .views::-webkit-scrollbar { display: none; }
+  .views button { flex: none; font-size: 13px; padding: 6px 14px; border-radius: 18px; border: 1px solid #e2e8f0; background: #f8fafc; color: #475569; cursor: pointer; white-space: nowrap; transition: background .15s, border-color .15s, color .15s; }
+  .views button:hover { border-color: #fdba74; color: #c2410c; background: #fff7ed; }
+  .views button.on { background: #ea580c; border-color: #ea580c; color: #fff; font-weight: 600; }
   #map { width: 100%; height: 100%; background: #e2e8f0; }
   .leaflet-container { background: #e2e8f0; }
   .sidebar { background: #fff; border-left: 1px solid #e2e8f0; overflow-y: auto; padding: 20px; }
@@ -53,7 +58,10 @@
   .pref-opts button { font-size: 11px; padding: 3px 8px; border-radius: 12px; border: 1px solid #e2e8f0; background: #fff; color: #475569; cursor: pointer; }
   .pref-opts button:hover { border-color: #fdba74; }
   .pref-opts button.on { background: #ea580c; border-color: #ea580c; color: #fff; font-weight: 600; }
-  .info { color: #94a3b8; font-weight: 400; cursor: help; }
+  .info { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; margin-left: 3px; border-radius: 50%; border: none; background: #fed7aa; color: #9a3412; font-size: 10px; font-weight: 700; font-style: normal; cursor: pointer; vertical-align: 1px; }
+  .info:hover, .info.on { background: #ea580c; color: #fff; }
+  .pref-help { display: none; font-size: 11px; font-weight: 400; line-height: 1.45; color: #7c2d12; background: #fff; border: 1px solid #fed7aa; border-left: 3px solid #ea580c; border-radius: 6px; padding: 7px 9px; margin: 2px 0 6px; }
+  .pref-q.help-open .pref-help { display: block; }
   [title] { cursor: help; }
   button[title], select[title], input[title] { cursor: pointer; }
   .link-btn { background: none; border: none; color: #c2410c; font-size: 11px; cursor: pointer; text-decoration: underline; }
@@ -118,19 +126,6 @@
     <div class="subtitle">Où partir ce mois-ci sans se marcher dessus ?</div>
   </div>
   <div class="controls">
-    <div class="mode-control">
-      <label>Vue</label>
-      <select class="mode" id="modeSelect">
-        <option value="go">Score (recommandation)</option>
-        <option value="cool">Cool / désirabilité</option>
-        <option value="eco">Score écologique</option>
-        <option value="visa">Visa / facilité d'accès</option>
-        <option value="pressure">Pression touristique</option>
-        <option value="temp">Température</option>
-        <option value="price">Prix /jour</option>
-        <option value="flight">Prix du billet A/R</option>
-      </select>
-    </div>
     <div class="month-control">
       <label>Mois</label>
       <input type="range" id="monthSlider" min="1" max="12" value="5">
@@ -138,6 +133,16 @@
     </div>
   </div>
 </header>
+<nav class="views" id="viewBar" aria-label="Vues de la carte">
+  <button data-mode="go" class="on">⭐ Score</button>
+  <button data-mode="pressure">👥 Foule</button>
+  <button data-mode="temp">🌡️ Température</button>
+  <button data-mode="flight">✈️ Billet A/R</button>
+  <button data-mode="price">💶 Prix / jour</button>
+  <button data-mode="cool">✨ Tendance</button>
+  <button data-mode="eco">🌿 Écologie</button>
+  <button data-mode="visa">🛂 Visa</button>
+</nav>
 <main>
   <div id="map"></div>
   <aside class="sidebar">
@@ -988,7 +993,6 @@ function goScore(city, m) {
   const cool = coolScore(city);
   const eco = ecoScore(city);
   const visa = visaScore(city);
-  const flight = flightScore(flightPrice(city, m));
   const w = scoreWeights();
   const base =
     w.press * (100 - pressure) +
@@ -996,8 +1000,7 @@ function goScore(city, m) {
     w.temp  * tempComfort(temp, PREF_TEMP_PEAK[PREFS.temp]) +
     w.rain  * precipScore(precip) +
     w.eco   * eco +
-    w.visa  * visa +
-    w.flight * flight;
+    w.visa  * visa;
   return Math.round(base * safetyFactor(city));
 }
 
@@ -1022,7 +1025,7 @@ const PREF_QUESTIONS = [
 const PREF_TEMP_PEAK = { any:22, cool:12, mild:21, hot:28 };
 // Descriptions affichées au survol de chaque critère
 const DESC = {
-  go:       "Note globale 0-100 : faible foule, désirabilité, écologie, visa, prix du billet, confort thermique et pluie, × sécurité. Pondérée selon vos préférences.",
+  go:       "Note globale 0-100 : faible foule, désirabilité, écologie, visa, confort thermique et pluie, × sécurité. Pondérée selon vos préférences. Le prix du billet n'y entre pas : c'est un filtre.",
   cool:     "Désirabilité / côté tendance de la destination (réputation, envie de voyage), 0-100.",
   eco:      "Score écologique du pays (indice de performance environnementale Yale + qualité de l'air), 0-100 : plus haut = plus propre.",
   visa:     "Facilité d'accès avec un passeport français : 100 = sans visa, 70-95 = e-visa ou visa à l'arrivée, < 70 = démarches lourdes.",
@@ -1037,6 +1040,18 @@ const DESC = {
   region:   "Grande région du monde où vous voulez partir.",
   crowd:    "« Je la fuis » = pression ≤ 40 et la foule compte double dans le Score ; « Un peu OK » = pression ≤ 65.",
   prio:     "Ce qui compte le plus pour vous : le critère choisi pèse deux fois plus dans le Score.",
+};
+// Explications détaillées affichées sous chaque question (bouton ⓘ)
+const PREF_HELP = {
+  month:  "Le mois où vous partez. La foule, la météo et le prix du billet changent selon la saison : la carte et le classement sont recalculés pour ce mois-là (même effet que le curseur Mois en haut).",
+  from:   "La ville d'où vous partez. Elle sert à calculer le prix du billet aller-retour : prix réels relevés sur Aviasales chaque lundi quand ils existent, sinon estimation selon la distance et la saison. « Ma position » utilise la géolocalisation de votre navigateur.",
+  flight: "Prix maximum du billet d'avion aller-retour en classe éco, bagage en soute compris. Les destinations plus chères disparaissent de la carte. C'est un simple filtre : le prix du billet ne change pas le Score.",
+  budget: "Ce que vous dépensez sur place, par personne et par jour : logement, repas et transports locaux (hors billet d'avion). Les destinations au-dessus de ce budget sont masquées.",
+  temp:   "Température moyenne de la destination pendant le mois choisi : fraîche = moins de 15 °C, douce = 15 à 25 °C, chaude = plus de 25 °C. Les autres sont masquées et le Score favorise celles proches de la température voulue.",
+  region: "Ne garde sur la carte que les destinations de la grande région du monde choisie.",
+  crowd:  "La foule est mesurée par la pression touristique du mois, de 0 (calme) à 100 (saturé) : hôtels pleins, densité de visiteurs, croisières et notoriété. « Je la fuis » ne garde que les lieux sous 40 et donne deux fois plus de poids au calme dans le Score ; « Un peu OK » garde ceux sous 65.",
+  visa:   "Formalités d'entrée avec un passeport français. « Sans visa » = entrée libre uniquement ; « Visa simple OK » accepte aussi les e-visas et visas à l'arrivée. Les pays à visa lourd (ambassade, délais) sont masqués.",
+  prio:   "Le critère choisi pèse deux fois plus dans le Score. Écolo = pays les plus propres ; Tendance = destinations les plus désirables ; Météo = bonne température et peu de pluie ; Équilibré = pondération standard.",
 };
 DESC.temp_q = "Température moyenne du mois choisi. Le confort thermique du Score se cale aussi sur ce choix.";
 DESC.visa_q = "« Sans visa » = entrée libre ; « Visa simple » = e-visa ou visa à l'arrivée acceptés.";
@@ -1101,8 +1116,8 @@ function regionOf(city) {
   return 'afme';
 }
 function scoreWeights() {
-  const w = { press:0.28, cool:0.22, temp:0.12, rain:0.08, eco:0.15, visa:0.15, flight:0.12 };
-  if (PREFS.flight !== 'any') w.flight *= 1.5;
+  // Le prix du billet n'entre pas dans le Score : il sert uniquement de filtre.
+  const w = { press:0.28, cool:0.22, temp:0.12, rain:0.08, eco:0.15, visa:0.15 };
   if (PREFS.crowd === 'low') w.press *= 2;
   if (PREFS.temp !== 'any') w.temp *= 1.5;
   if (PREFS.prio === 'eco') w.eco *= 2;
@@ -1440,7 +1455,7 @@ document.getElementById('modal').addEventListener('click', e => { if (e.target.i
 // ============================================================
 const slider = document.getElementById('monthSlider');
 const monthLabel = document.getElementById('monthLabel');
-const modeSelect = document.getElementById('modeSelect');
+const viewBar = document.getElementById('viewBar');
 function update() {
   currentMonth = parseInt(slider.value) - 1;
   monthLabel.textContent = MONTHS[currentMonth];
@@ -1450,7 +1465,14 @@ function update() {
   renderSidebar(currentMonth);
 }
 slider.addEventListener('input', update);
-modeSelect.addEventListener('change', () => { currentMode = modeSelect.value; update(); });
+viewBar.addEventListener('click', e => {
+  const b = e.target.closest('button[data-mode]');
+  if (!b || b.dataset.mode === currentMode) return;
+  currentMode = b.dataset.mode;
+  viewBar.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  syncModeTitle();
+  update();
+});
 
 // ---- Filtres
 const FILTER_INPUTS = [
@@ -1485,9 +1507,9 @@ document.getElementById('fReset').addEventListener('click', () => {
 });
 
 // ---- Descriptions au survol (vues, filtres, fiche destination)
-[...modeSelect.options].forEach(o => { if (DESC[o.value]) o.title = DESC[o.value]; });
-const syncModeTitle = () => { modeSelect.title = DESC[modeSelect.value] || ''; document.getElementById('legendTitle').title = modeSelect.title; };
-modeSelect.addEventListener('change', syncModeTitle); syncModeTitle();
+viewBar.querySelectorAll('button').forEach(b => { if (DESC[b.dataset.mode]) b.title = DESC[b.dataset.mode]; });
+function syncModeTitle() { document.getElementById('legendTitle').title = DESC[currentMode] || ''; }
+syncModeTitle();
 [['fGo','go'],['fCool','cool'],['fEco','eco'],['fVisa','visa'],['fPress','pressure'],['fPrice','price']]
   .forEach(([id, k]) => { document.getElementById(id).closest('.filter-row').title = DESC[k]; });
 [['mGo','go'],['mCool','cool'],['mEco','eco'],['mVisa','visa'],['mPressure','pressure'],['mMonthly','monthly'],['mTemp','temp'],['mPrice','price'],['mFlight','flight']]
@@ -1503,19 +1525,38 @@ function locateUser() {
     { timeout: 10000 }
   );
 }
+const helpOpen = new Set();
+function prefHead(q) {
+  return `<div class="q">${q.label}<button type="button" class="info${helpOpen.has(q.key) ? ' on' : ''}" data-help="${q.key}" aria-label="À quoi sert ce critère ?">i</button></div>
+      <div class="pref-help">${PREF_HELP[q.key]}</div>`;
+}
 function renderPrefs() {
-  document.getElementById('prefQuestions').innerHTML = PREF_QUESTIONS.map(q => q.month ? `
-    <div class="pref-q"><div class="q" title="${DESC.month}">${q.label} <span class="info">ⓘ</span></div>
+  document.getElementById('prefQuestions').innerHTML = PREF_QUESTIONS.map(q => `
+    <div class="pref-q${helpOpen.has(q.key) ? ' help-open' : ''}" data-q="${q.key}">${prefHead(q)}` + (q.month ? `
       <select id="prefMonth" class="mode">${MONTHS.map((mo, i) => `<option value="${i + 1}" ${i === currentMonth ? 'selected' : ''}>${mo}</option>`).join('')}</select>
     </div>` : q.from ? `
-    <div class="pref-q"><div class="q" title="${DESC.from}">${q.label} <span class="info">ⓘ</span></div>
       <select id="prefFrom" class="mode">${Object.keys(DEPARTURES).map(c => `<option ${PREFS.from === c ? 'selected' : ''}>${c}</option>`).join('')}
         <option value="geo" ${PREFS.from === 'geo' ? 'selected' : ''}>📍 Ma position</option></select>
-    </div>` : `
-    <div class="pref-q"><div class="q" title="${DESC[q.key + '_q'] || DESC[q.key]}">${q.label} <span class="info">ⓘ</span></div><div class="pref-opts">
+    </div>` : `<div class="pref-opts">
       ${q.opts.map(([v, l]) => `<button data-k="${q.key}" data-v="${v}" class="${PREFS[q.key] === v ? 'on' : ''}">${l}</button>`).join('')}
-    </div></div>`).join('');
+    </div></div>`)).join('');
 }
+// ⓘ : survol = affiche l'explication, clic = la garde ouverte
+const prefBox = document.getElementById('prefQuestions');
+prefBox.addEventListener('mouseover', e => {
+  const i = e.target.closest('.info'); if (i) i.closest('.pref-q').classList.add('help-open');
+});
+prefBox.addEventListener('mouseout', e => {
+  const i = e.target.closest('.info');
+  if (i && !helpOpen.has(i.dataset.help)) i.closest('.pref-q').classList.remove('help-open');
+});
+prefBox.addEventListener('click', e => {
+  const i = e.target.closest('.info'); if (!i) return;
+  const k = i.dataset.help;
+  if (helpOpen.has(k)) helpOpen.delete(k); else helpOpen.add(k);
+  i.classList.toggle('on', helpOpen.has(k));
+  i.closest('.pref-q').classList.toggle('help-open', helpOpen.has(k));
+});
 document.getElementById('prefQuestions').addEventListener('click', e => {
   const b = e.target.closest('button[data-k]');
   if (!b) return;
