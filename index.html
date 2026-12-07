@@ -80,8 +80,8 @@
   .legend { background: #f3ebdc; padding: 14px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #e3d6bf; }
   .legend h3 { font-size: 11px; text-transform: uppercase; color: #8a7c66; margin-bottom: 10px; letter-spacing: 0.5px; }
   .legend-bar { height: 10px; border-radius: 5px; margin-bottom: 6px; }
-  .legend-bar.go { background: linear-gradient(90deg, #8e2c48 0%, #b8434f 10%, #d6645a 20%, #e88f6c 30%, #f0b987 40%, #d6cf9c 50%, #9cc8a8 60%, #5daa9b 70%, #2f8a8a 80%, #1f6670 100%); }
-  .legend-bar.pressure { background: linear-gradient(90deg, #1f6670 0%, #2f8a8a 10%, #5daa9b 20%, #9cc8a8 30%, #d6cf9c 40%, #f0b987 50%, #e88f6c 60%, #d6645a 70%, #b8434f 80%, #8e2c48 100%); }
+  .legend-bar.go { background: linear-gradient(90deg, #7f1d1d 0%, #b91c1c 10%, #ef4444 20%, #f97316 30%, #f59e0b 40%, #eab308 50%, #a3e635 60%, #65a30d 70%, #16a34a 80%, #15803d 100%); }
+  .legend-bar.pressure { background: linear-gradient(90deg, #15803d 0%, #16a34a 10%, #65a30d 20%, #a3e635 30%, #eab308 40%, #f59e0b 50%, #f97316 60%, #ef4444 70%, #b91c1c 80%, #7f1d1d 100%); }
   .legend-labels { display: flex; justify-content: space-between; font-size: 10px; color: #8a7c66; }
   .modal-backdrop { position: fixed; inset: 0; background: rgba(43,38,32,0.45); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 30px; backdrop-filter: blur(2px); }
   .modal-backdrop.active { display: flex; }
@@ -1127,19 +1127,19 @@ function fmt(n) {
   if (n >= 1_000)     return Math.round(n / 1_000) + 'k';
   return Math.round(n).toString();
 }
-// ---- Palette unique bordeaux→sable→bleu-vert, 10 paliers de 10 points
+// ---- Palette unique rouge→vert, 10 paliers de 10 points
 // 0-9 / 10-19 / 20-29 / 30-39 / 40-49 / 50-59 / 60-69 / 70-79 / 80-89 / 90-100
 const PAL_RG = [
-  "#8e2c48", // 0-9   rouge très foncé
-  "#b8434f", // 10-19 rouge foncé
-  "#d6645a", // 20-29 rouge
-  "#e88f6c", // 30-39 orange
-  "#f0b987", // 40-49 ambre
-  "#d6cf9c", // 50-59 jaune
-  "#9cc8a8", // 60-69 vert-jaune
-  "#5daa9b", // 70-79 vert lime
-  "#2f8a8a", // 80-89 vert
-  "#1f6670", // 90-100 vert foncé
+  "#7f1d1d", // 0-9   rouge très foncé
+  "#b91c1c", // 10-19 rouge foncé
+  "#ef4444", // 20-29 rouge
+  "#f97316", // 30-39 orange
+  "#f59e0b", // 40-49 ambre
+  "#eab308", // 50-59 jaune
+  "#a3e635", // 60-69 vert-jaune
+  "#65a30d", // 70-79 vert lime
+  "#16a34a", // 80-89 vert
+  "#15803d", // 90-100 vert foncé
 ];
 function palColor(s) {
   const v = Math.max(0, Math.min(100, s));
