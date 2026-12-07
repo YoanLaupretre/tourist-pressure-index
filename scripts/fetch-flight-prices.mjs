@@ -1,7 +1,7 @@
 // Récupère les prix de billets observés par Aviasales (API Data Travelpayouts)
 // et les enregistre dans data/flight-prices.json, lu ensuite par index.html.
 // Le token vient UNIQUEMENT de la variable d'environnement TRAVELPAYOUTS_TOKEN
-// (secret GitHub). Lancé chaque semaine par .github/workflows/flight-prices.yml.
+// (alimentée par le secret GitHub TRAVELPAYOUTS). Lancé chaque semaine par .github/workflows/flight-prices.yml.
 //
 // Format de sortie :
 // { updated, currency, prices: { "<ville de départ>": { "<destination>": [12 prix ou null] } } }

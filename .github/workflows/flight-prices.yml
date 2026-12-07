@@ -20,7 +20,7 @@ jobs:
           node-version: 20
       - name: Récupérer les prix
         env:
-          TRAVELPAYOUTS_TOKEN: ${{ secrets.TRAVELPAYOUTS_TOKEN }}
+          TRAVELPAYOUTS_TOKEN: ${{ secrets.TRAVELPAYOUTS }}
         run: node scripts/fetch-flight-prices.mjs
       - name: Enregistrer
         run: |
