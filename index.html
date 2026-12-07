@@ -1816,9 +1816,10 @@ function priceColor(p) {
 // 13. CARTE
 // ============================================================
 const map = L.map('map', { worldCopyJump: true, zoomControl: true }).setView([25, 10], 2);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-  attribution: '© OpenStreetMap, © CARTO',
-  maxZoom: 18
+// Fond OpenStreetMap (gratuit, sans clé). CARTO exige désormais une clé API.
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+  maxZoom: 19
 }).addTo(map);
 
 const markers = [];
