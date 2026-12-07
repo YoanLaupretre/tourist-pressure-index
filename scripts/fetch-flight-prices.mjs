@@ -61,10 +61,10 @@ for (const c of cities) {
 }
 console.log(`${destByCode.size} codes IATA de destination`);
 
-// ---- Mois à venir (12) : index de mois 0-11 → YYYY-MM-01
+// ---- Mois courant + 11 suivants : index de mois 0-11 → YYYY-MM-01
 const now = new Date();
 const months = Array.from({ length: 12 }, (_, i) => {
-  const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1 + i, 1));
+  const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + i, 1));
   return { idx: d.getUTCMonth(), start: d.toISOString().slice(0, 10) };
 });
 
