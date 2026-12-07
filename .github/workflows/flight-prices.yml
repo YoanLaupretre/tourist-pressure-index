@@ -4,6 +4,8 @@ on:
   schedule:
     - cron: '0 5 * * 1'   # chaque lundi, 5 h UTC
   workflow_dispatch:
+  push:   # TEMPORAIRE : test sur la branche, retiré avant merge
+    branches: [claude/flight-prices-1796651952]
 
 permissions:
   contents: write
