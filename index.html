@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tourist Pressure Index — Où partir ce mois-ci ?</title>
+<title>Où partir ? — La bonne destination au bon moment</title>
 <!-- Google Analytics -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-RLX5TVND66"></script>
 <script>
@@ -123,7 +123,7 @@
 <body>
 <header>
   <div>
-    <h1>Tourist <span class="accent">Pressure</span> Index</h1>
+    <h1>Où <span class="accent">partir</span> ?</h1>
     <div class="subtitle">Où partir ce mois-ci sans se marcher dessus ?</div>
   </div>
   <div class="controls">
@@ -135,7 +135,7 @@
   </div>
 </header>
 <nav class="views" id="viewBar" aria-label="Vues de la carte">
-  <button data-mode="go" class="on">⭐ Score</button>
+  <button data-mode="go" class="on">⭐ Score Global</button>
   <button data-mode="pressure">👥 Foule</button>
   <button data-mode="temp">🌡️ Température</button>
   <button data-mode="flight">✈️ Billet A/R</button>
@@ -160,7 +160,7 @@
         <h3>Filtres avancés</h3>
         <span class="count" id="filterCount">— destinations</span>
       </summary>
-      <div class="filter-row"><span>Score ≥</span><input type="range" id="fGo" min="0" max="100" value="0"><span class="v" id="vfGo">0</span></div>
+      <div class="filter-row"><span>Global ≥</span><input type="range" id="fGo" min="0" max="100" value="0"><span class="v" id="vfGo">0</span></div>
       <div class="filter-row"><span>Cool ≥</span><input type="range" id="fCool" min="0" max="100" value="0"><span class="v" id="vfCool">0</span></div>
       <div class="filter-row"><span>Eco ≥</span><input type="range" id="fEco" min="0" max="100" value="0"><span class="v" id="vfEco">0</span></div>
       <div class="filter-row"><span>Visa ≥</span><input type="range" id="fVisa" min="0" max="100" value="0"><span class="v" id="vfVisa">0</span></div>
@@ -172,7 +172,7 @@
       </div>
     </details>
     <div class="legend">
-      <h3 id="legendTitle">Score</h3>
+      <h3 id="legendTitle">Score Global</h3>
       <div class="legend-bar go" id="legendBar"></div>
       <div class="legend-labels" id="legendLabels">
         <span>À éviter</span><span>Moyen</span><span>Idéal</span>
@@ -196,7 +196,7 @@
       <button class="close-btn" onclick="closeModal()">✕</button>
     </div>
     <div class="metrics">
-      <div class="metric go"><div class="value" id="mGo">—</div><div class="label">Score</div></div>
+      <div class="metric go"><div class="value" id="mGo">—</div><div class="label">Score Global</div></div>
       <div class="metric cool"><div class="value" id="mCool">—</div><div class="label">Cool</div></div>
       <div class="metric eco"><div class="value" id="mEco">—</div><div class="label">Eco</div></div>
       <div class="metric visa"><div class="value" id="mVisa">—</div><div class="label">Visa</div></div>
@@ -220,7 +220,7 @@
       <canvas id="weatherChart" height="110"></canvas>
     </div>
     <div class="chart-container">
-      <h3>Score sur l'année</h3>
+      <h3>Score Global sur l'année</h3>
       <canvas id="goChart" height="100"></canvas>
     </div>
     <div class="verdict" id="verdict"></div>
@@ -1009,7 +1009,7 @@ function goScore(city, m) {
 // ============================================================
 // 11bis. QUESTIONNAIRE DE PRÉFÉRENCES
 // ============================================================
-// Chaque réponse filtre la carte ; certaines renforcent un poids du Score.
+// Chaque réponse filtre la carte ; certaines renforcent un poids du Score Global.
 const PREF_DEFAULT = { month:'now', from:'Paris', flight:'any', budget:'any', temp:'any', region:'any', crowd:'any', visa:'any', prio:'balanced' };
 const PREFS = { ...PREF_DEFAULT };
 try { Object.assign(PREFS, JSON.parse(localStorage.getItem('tpi_prefs') || '{}')); } catch (e) {}
@@ -1040,22 +1040,22 @@ const DESC = {
   month:    "Le mois de votre voyage : la foule et la météo en dépendent.",
   budget:   "Budget moyen par personne et par jour sur place.",
   region:   "Grande région du monde où vous voulez partir.",
-  crowd:    "« Je la fuis » = pression ≤ 40 et la foule compte double dans le Score ; « Un peu OK » = pression ≤ 65.",
-  prio:     "Ce qui compte le plus pour vous : le critère choisi pèse deux fois plus dans le Score.",
+  crowd:    "« Je la fuis » = pression ≤ 40 et la foule compte double dans le Score Global ; « Un peu OK » = pression ≤ 65.",
+  prio:     "Ce qui compte le plus pour vous : le critère choisi pèse deux fois plus dans le Score Global.",
 };
 // Explications détaillées affichées sous chaque question (bouton ⓘ)
 const PREF_HELP = {
   month:  "Le mois où vous partez. La foule, la météo et le prix du billet changent selon la saison : la carte et le classement sont recalculés pour ce mois-là (même effet que le curseur Mois en haut).",
   from:   "La ville d'où vous partez. Elle sert à calculer le prix du billet aller-retour : prix réels relevés sur Aviasales chaque lundi quand ils existent, sinon estimation selon la distance et la saison. « Ma position » utilise la géolocalisation de votre navigateur.",
-  flight: "Prix maximum du billet d'avion aller-retour en classe éco, bagage en soute compris. Les destinations plus chères disparaissent de la carte. C'est un simple filtre : le prix du billet ne change pas le Score.",
+  flight: "Prix maximum du billet d'avion aller-retour en classe éco, bagage en soute compris. Les destinations plus chères disparaissent de la carte. C'est un simple filtre : le prix du billet ne change pas le Score Global.",
   budget: "Ce que vous dépensez sur place, par personne et par jour : logement, repas et transports locaux (hors billet d'avion). Les destinations au-dessus de ce budget sont masquées.",
-  temp:   "Température moyenne de la destination pendant le mois choisi : fraîche = moins de 15 °C, douce = 15 à 25 °C, chaude = plus de 25 °C. Les autres sont masquées et le Score favorise celles proches de la température voulue.",
+  temp:   "Température moyenne de la destination pendant le mois choisi : fraîche = moins de 15 °C, douce = 15 à 25 °C, chaude = plus de 25 °C. Les autres sont masquées et le Score Global favorise celles proches de la température voulue.",
   region: "Ne garde sur la carte que les destinations de la grande région du monde choisie.",
-  crowd:  "La foule est mesurée par la pression touristique du mois, de 0 (calme) à 100 (saturé) : hôtels pleins, densité de visiteurs, croisières et notoriété. « Je la fuis » ne garde que les lieux sous 40 et donne deux fois plus de poids au calme dans le Score ; « Un peu OK » garde ceux sous 65.",
+  crowd:  "La foule est mesurée par la pression touristique du mois, de 0 (calme) à 100 (saturé) : hôtels pleins, densité de visiteurs, croisières et notoriété. « Je la fuis » ne garde que les lieux sous 40 et donne deux fois plus de poids au calme dans le Score Global ; « Un peu OK » garde ceux sous 65.",
   visa:   "Formalités d'entrée avec un passeport français. « Sans visa » = entrée libre uniquement ; « Visa simple OK » accepte aussi les e-visas et visas à l'arrivée. Les pays à visa lourd (ambassade, délais) sont masqués.",
-  prio:   "Le critère choisi pèse deux fois plus dans le Score. Écolo = pays les plus propres ; Tendance = destinations les plus désirables ; Météo = bonne température et peu de pluie ; Équilibré = pondération standard.",
+  prio:   "Le critère choisi pèse deux fois plus dans le Score Global. Écolo = pays les plus propres ; Tendance = destinations les plus désirables ; Météo = bonne température et peu de pluie ; Équilibré = pondération standard.",
 };
-DESC.temp_q = "Température moyenne du mois choisi. Le confort thermique du Score se cale aussi sur ce choix.";
+DESC.temp_q = "Température moyenne du mois choisi. Le confort thermique du Score Global se cale aussi sur ce choix.";
 DESC.visa_q = "« Sans visa » = entrée libre ; « Visa simple » = e-visa ou visa à l'arrivée acceptés.";
 
 // ---- Prix du billet d'avion (estimation)
@@ -1118,7 +1118,7 @@ function regionOf(city) {
   return 'afme';
 }
 function scoreWeights() {
-  // Le prix du billet n'entre pas dans le Score : il sert uniquement de filtre.
+  // Le prix du billet n'entre pas dans le Score Global : il sert uniquement de filtre.
   const w = { press:0.28, cool:0.22, temp:0.12, rain:0.08, eco:0.15, visa:0.15 };
   if (PREFS.crowd === 'low') w.press *= 2;
   if (PREFS.temp !== 'any') w.temp *= 1.5;
@@ -1247,7 +1247,7 @@ function popupHTML(city, m) {
              : r === 1 ? '<br><span style="color:#ea580c;font-weight:600">⚠ Voyage difficile</span>'
              : '';
   return `<strong>${city.n}</strong><br>${city.c}<br>
-    Score : <strong>${x.go}</strong> · Cool : <strong>${x.cool}</strong> · Eco : <strong>${x.eco}</strong> · Visa : <strong>${x.visa}</strong><br>
+    Score Global : <strong>${x.go}</strong> · Cool : <strong>${x.cool}</strong> · Eco : <strong>${x.eco}</strong> · Visa : <strong>${x.visa}</strong><br>
     Pression : ${Math.round(x.pressure)} · ${Math.round(x.temp)}°C · ${x.price}€/j · ✈ ${x.flight}€ A/R<br>
     ${fmt(monthlyVisitorsRaw(city, m))} visiteurs ce mois${risk}`;
 }
@@ -1316,7 +1316,7 @@ function renderSidebar(m) {
   }[currentMode];
   document.getElementById('legendLabels').innerHTML = labels.map(x=>`<span>${x}</span>`).join('');
   document.getElementById('legendBar').className = 'legend-bar ' + ((currentMode==='go'||currentMode==='cool'||currentMode==='eco'||currentMode==='visa') ? 'go' : 'pressure');
-  const titles = { go:"Score", cool:"Cool / désirabilité", eco:"Score écologique", visa:"Visa / facilité d'accès", pressure:"Pression touristique", temp:"Température", price:"Prix /jour", flight:"Prix du billet A/R" };
+  const titles = { go:"Score Global", cool:"Cool / désirabilité", eco:"Score écologique", visa:"Visa / facilité d'accès", pressure:"Pression touristique", temp:"Température", price:"Prix /jour", flight:"Prix du billet A/R" };
   document.getElementById('legendTitle').textContent = titles[currentMode];
 }
 
@@ -1411,7 +1411,7 @@ function openModal(city, m) {
     },
     options: {
       responsive: true,
-      plugins: { legend: { display:false }, tooltip:{ callbacks:{ label: ctx => 'Score : ' + ctx.parsed.y + '/100' } } },
+      plugins: { legend: { display:false }, tooltip:{ callbacks:{ label: ctx => 'Score Global : ' + ctx.parsed.y + '/100' } } },
       scales: {
         x: { ticks: { color:'#64748b' }, grid: { display:false } },
         y: { ticks: { color:'#64748b' }, grid: { color:'#e2e8f0' }, max:100 }
@@ -1419,7 +1419,7 @@ function openModal(city, m) {
     }
   });
 
-  // Verdict basé sur le Score
+  // Verdict basé sur le Score Global
   const verdict = document.getElementById('verdict');
   const ranked = goes.map((s,i)=>({s,i})).sort((a,b)=>b.s-a.s);
   const best = ranked.slice(0,3).map(x=>MONTHS[x.i]).join(', ');
