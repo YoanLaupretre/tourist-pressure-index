@@ -993,7 +993,6 @@ function goScore(city, m) {
   const cool = coolScore(city);
   const eco = ecoScore(city);
   const visa = visaScore(city);
-  const flight = flightScore(flightPrice(city, m));
   const w = scoreWeights();
   const base =
     w.press * (100 - pressure) +
@@ -1001,8 +1000,7 @@ function goScore(city, m) {
     w.temp  * tempComfort(temp, PREF_TEMP_PEAK[PREFS.temp]) +
     w.rain  * precipScore(precip) +
     w.eco   * eco +
-    w.visa  * visa +
-    w.flight * flight;
+    w.visa  * visa;
   return Math.round(base * safetyFactor(city));
 }
 
@@ -1027,7 +1025,7 @@ const PREF_QUESTIONS = [
 const PREF_TEMP_PEAK = { any:22, cool:12, mild:21, hot:28 };
 // Descriptions affichées au survol de chaque critère
 const DESC = {
-  go:       "Note globale 0-100 : faible foule, désirabilité, écologie, visa, prix du billet, confort thermique et pluie, × sécurité. Pondérée selon vos préférences.",
+  go:       "Note globale 0-100 : faible foule, désirabilité, écologie, visa, confort thermique et pluie, × sécurité. Pondérée selon vos préférences. Le prix du billet n'y entre pas : c'est un filtre.",
   cool:     "Désirabilité / côté tendance de la destination (réputation, envie de voyage), 0-100.",
   eco:      "Score écologique du pays (indice de performance environnementale Yale + qualité de l'air), 0-100 : plus haut = plus propre.",
   visa:     "Facilité d'accès avec un passeport français : 100 = sans visa, 70-95 = e-visa ou visa à l'arrivée, < 70 = démarches lourdes.",
@@ -1047,7 +1045,7 @@ const DESC = {
 const PREF_HELP = {
   month:  "Le mois où vous partez. La foule, la météo et le prix du billet changent selon la saison : la carte et le classement sont recalculés pour ce mois-là (même effet que le curseur Mois en haut).",
   from:   "La ville d'où vous partez. Elle sert à calculer le prix du billet aller-retour : prix réels relevés sur Aviasales chaque lundi quand ils existent, sinon estimation selon la distance et la saison. « Ma position » utilise la géolocalisation de votre navigateur.",
-  flight: "Prix maximum du billet d'avion aller-retour en classe éco, bagage en soute compris. Les destinations plus chères disparaissent de la carte, et le prix du billet compte davantage dans le Score.",
+  flight: "Prix maximum du billet d'avion aller-retour en classe éco, bagage en soute compris. Les destinations plus chères disparaissent de la carte. C'est un simple filtre : le prix du billet ne change pas le Score.",
   budget: "Ce que vous dépensez sur place, par personne et par jour : logement, repas et transports locaux (hors billet d'avion). Les destinations au-dessus de ce budget sont masquées.",
   temp:   "Température moyenne de la destination pendant le mois choisi : fraîche = moins de 15 °C, douce = 15 à 25 °C, chaude = plus de 25 °C. Les autres sont masquées et le Score favorise celles proches de la température voulue.",
   region: "Ne garde sur la carte que les destinations de la grande région du monde choisie.",
@@ -1118,8 +1116,8 @@ function regionOf(city) {
   return 'afme';
 }
 function scoreWeights() {
-  const w = { press:0.28, cool:0.22, temp:0.12, rain:0.08, eco:0.15, visa:0.15, flight:0.12 };
-  if (PREFS.flight !== 'any') w.flight *= 1.5;
+  // Le prix du billet n'entre pas dans le Score : il sert uniquement de filtre.
+  const w = { press:0.28, cool:0.22, temp:0.12, rain:0.08, eco:0.15, visa:0.15 };
   if (PREFS.crowd === 'low') w.press *= 2;
   if (PREFS.temp !== 'any') w.temp *= 1.5;
   if (PREFS.prio === 'eco') w.eco *= 2;
